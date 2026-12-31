@@ -53,4 +53,97 @@ document.getElementById('celebrate').addEventListener('click',()=>{for(let i=0;i
 function frame(){ctx.clearRect(0,0,w,h);particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.018;p.vx*=.992;p.life--;ctx.globalAlpha=Math.max(0,p.life/85);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;requestAnimationFrame(frame)}
 frame();
 </script>
+  
+<!-- Background Music -->
+<div style="position:fixed;bottom:18px;right:18px;z-index:9999;">
+  <button id="musicBtn" style="
+    background:linear-gradient(135deg,#ff477e,#a00045);
+    color:white;
+    border:1px solid #ffd1df;
+    padding:12px 18px;
+    border-radius:30px;
+    font-size:15px;
+    cursor:pointer;
+    box-shadow:0 0 15px #ff477e;">
+    ▶ Play Music
+  </button>
+</div>
+
+<script>
+let audioCtx;
+let musicTimer;
+let playing = false;
+let noteIndex = 0;
+
+const notes = [
+  523.25, 659.25, 783.99, 659.25,
+  587.33, 698.46, 880.00, 698.46,
+  523.25, 659.25, 783.99, 1046.50,
+  880.00, 783.99, 659.25, 523.25
+];
+
+function playNote(freq) {
+  if (!audioCtx || audioCtx.state !== "running") return;
+
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+
+  osc.type = "sine";
+  osc.frequency.value = freq;
+
+  gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(
+    0.10, audioCtx.currentTime + 0.08
+  );
+  gain.gain.exponentialRampToValueAtTime(
+    0.0001, audioCtx.currentTime + 0.65
+  );
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.7);
+}
+
+function startMusic() {
+  if (playing) return;
+
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext ||
+      window.webkitAudioContext)();
+  }
+
+  audioCtx.resume();
+  playing = true;
+
+  document.getElementById("musicBtn").textContent =
+    "⏸ Pause Music";
+
+  musicTimer = setInterval(() => {
+    playNote(notes[noteIndex]);
+    noteIndex = (noteIndex + 1) % notes.length;
+  }, 450);
+}
+
+function stopMusic() {
+  playing = false;
+  clearInterval(musicTimer);
+
+  document.getElementById("musicBtn").textContent =
+    "▶ Play Music";
+}
+
+document.getElementById("musicBtn").addEventListener(
+  "click",
+  () => {
+    if (playing) {
+      stopMusic();
+    } else {
+      startMusic();
+    }
+  }
+);
+</script>
+
 </body></html>
